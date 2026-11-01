@@ -1,20 +1,8 @@
-<div align="center">
+# Jarvis
 
-<img src="docs/assets/hero.svg" alt="Jarvis — a voice interface for your Windows desktop" width="100%" />
+A Windows voice assistant with Russian and English speech, desktop automation and a Tauri interface. Speech recognition, language models and synthesis run locally.
 
-[![CI](https://github.com/xarmaq/Jarvis/actions/workflows/ci.yml/badge.svg)](https://github.com/xarmaq/Jarvis/actions/workflows/ci.yml)
-![Windows](https://img.shields.io/badge/Windows-11-0078D4?logo=windows&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
-![Tauri](https://img.shields.io/badge/Tauri-2-24C8D8?logo=tauri&logoColor=white)
-[![License: MIT](https://img.shields.io/badge/License-MIT-A78BFA)](LICENSE)
-
-**Speak. Let the desktop respond.**
-
-A local Windows voice assistant with Russian and English speech, desktop automation, screen understanding and a floating dynamic island.
-
-[Capabilities](#capabilities) · [Components](#components) · [Setup](#setup) · [Development](#development)
-
-</div>
+[![CI](https://github.com/xarmaq/Jarvis/actions/workflows/ci.yml/badge.svg)](https://github.com/xarmaq/Jarvis/actions/workflows/ci.yml) · [MIT license](LICENSE)
 
 ## Overview
 
@@ -35,8 +23,6 @@ Jarvis connects a Python voice and automation engine to a React interface inside
 
 ## Components
 
-<img src="docs/assets/architecture.svg" alt="Jarvis component flow: audio input, speech recognition, local agent, desktop tools and speech output; state streams to the island" width="100%" />
-
 | Component | Responsibility |
 | --- | --- |
 | [`core/ears.py`](core/ears.py), [`core/turn.py`](core/turn.py) | Microphone, wake detection, voice activity and turn completion |
@@ -48,8 +34,6 @@ Jarvis connects a Python voice and automation engine to a React interface inside
 | [`island/src/`](island/src/) | React UI and animation |
 | [`island/src-tauri/`](island/src-tauri/) | Native window, tray, autostart and core process lifecycle |
 | [`tests/`](tests/), [`scripts/`](scripts/) | Unit tests, diagnostics and local evaluation tools |
-
-The illustrations above are explanatory vector artwork, not application screenshots.
 
 ## Setup
 
