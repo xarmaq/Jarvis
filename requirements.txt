@@ -1,0 +1,32 @@
+# Versions from the working Windows / Python 3.12 environment.
+# Install a CUDA-enabled PyTorch build separately; see README.
+numpy==2.5.4
+onnx-asr==0.12.0
+onnxruntime==1.31.1
+transformers==5.15.1
+sounddevice==0.5.6
+soundfile==0.14.0
+vosk==0.3.45
+silero-vad==6.2.3
+faster-qwen3-tts==0.5.4
+audiotsm==0.1.2
+ollama==0.6.3
+websockets==17.3
+keyboard==0.13.5
+psutil==7.2.2
+pyperclip==1.11.0
+uiautomation==2.0.29
+mss==10.2.0
+Pillow==12.3.0
+comtypes==1.4.17
+pycaw==20260927
+screen-brightness-control==0.27.2
+pydantic==2.14.1
+winrt-Windows.Foundation==4!10.0.28000.2705
+winrt-Windows.Foundation.Collections==4!10.0.28000.2705
+winrt-Windows.Globalization==4!10.0.28000.2705
+winrt-Windows.Graphics.Imaging==4!10.0.28000.2705
+winrt-Windows.Media.Control==4!10.0.28000.2705
+winrt-Windows.Media.Ocr==4!10.0.28000.2705
+winrt-Windows.Storage.Streams==4!10.0.28000.2705
+winrt-runtime==4.0.3

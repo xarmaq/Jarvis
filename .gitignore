@@ -1,0 +1,38 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+# Build and tool output
+node_modules/
+target/
+build/
+dist/
+bin/
+obj/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Runtime data and large local assets
+.venv/
+cache/
+logs/
+models/
+voices/
+*.wav
+*.mp3
+*.mp4
+*.onnx
+*.safetensors
+scripts/_*/
+island/src-tauri/gen/
