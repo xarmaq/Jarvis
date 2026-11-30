@@ -1,14 +1,26 @@
-# Jarvis
+<img src="docs/assets/banner.png" alt="Jarvis: a local voice assistant for Windows" width="100%" />
 
-A Windows voice assistant with Russian and English speech, desktop automation and a Tauri interface. Speech recognition, language models and synthesis run locally.
+<div align="center">
 
-[![CI](https://github.com/xarmaq/Jarvis/actions/workflows/ci.yml/badge.svg)](https://github.com/xarmaq/Jarvis/actions/workflows/ci.yml) · [MIT license](LICENSE)
+**Say "Jarvis", ask for something, and it does it on your PC: opens apps, finds things on screen, clicks, types, answers out loud.<br/>Speech recognition, the language models and the voice all run locally.**
 
-## Overview
+[![CI](https://github.com/xarmaq/Jarvis/actions/workflows/ci.yml/badge.svg)](https://github.com/xarmaq/Jarvis/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.12-0B0B0E?style=flat-square&logo=python&logoColor=white)
+![Tauri](https://img.shields.io/badge/Tauri-React-0B0B0E?style=flat-square&logo=tauri&logoColor=white)
+![Ollama](https://img.shields.io/badge/Ollama-local%20LLMs-0B0B0E?style=flat-square&logo=ollama&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-0B0B0E?style=flat-square)
 
-Jarvis connects a Python voice and automation engine to a React interface inside a transparent Tauri window. It listens for a wake word or `Ctrl+Space`, transcribes the request, selects tools and speaks a short reply. The island shows captions, actions and live activities as the work happens.
+<img src="docs/assets/listening.gif" alt="The island listening, with the voice orb reacting to the microphone" width="560" />
 
-**Status: experimental developer project.** Setup requires local models and voice references. The repository contains source code, not a self-contained installer. Windows-specific automation and CUDA speech synthesis are part of the current implementation.
+</div>
+
+## What it is
+
+Jarvis is a Python engine (ears, brain, hands, eyes, mouth) behind a "dynamic island": a transparent Tauri + React window at the top of the screen that shows what the assistant hears, which tools it is calling, what it sees and what it answers. It understands Russian and English and replies in the same language.
+
+<img src="docs/assets/states.png" alt="Island states: listening, acting, seeing the screen, answering with a card" width="100%" />
+
+<sub>Real UI, rendered from the island's built-in preview mode (`?demo=…`). The commands are in Russian: "set the volume to forty percent", "click Andrey's contact".</sub>
 
 ## Capabilities
 
@@ -20,6 +32,37 @@ Jarvis connects a Python voice and automation engine to a React interface inside
 | Browser | Chromium DevTools integration for page text and interaction; app aliases are configurable |
 | Messaging | Desktop messenger actions for opening, reading and sending chats through the UI |
 | Island | Listening/thinking/speaking states, live captions, tool cards, vision previews, timers and media |
+
+## How a command flows
+
+```mermaid
+flowchart LR
+    Mic([mic]) --> Wake["wake word<br/>Vosk"] --> VAD["Silero VAD"] --> Turn{"end of turn?<br/>Smart Turn + grammar"}
+    Turn --> STT["GigaAM STT<br/>CPU, ~150 ms"]
+    STT --> Reflex{"reflex?"}
+    Reflex -- "yes, ~50 ms" --> Hands
+    Reflex -- no --> Brain["Qwen 9B agent<br/>tool calls"]
+    Brain -. "stalls or needs judgement" .-> Deep["Qwen 35B MoE"]
+    Brain --> Hands["hands: apps, keys,<br/>windows, browser"]
+    Brain --> Eyes["eyes: UIA, OCR,<br/>Holo 4B grounding"]
+    Hands --> Mouth["Qwen3-TTS<br/>streamed voice"]
+    Brain --> Mouth
+    Mouth --> Island["Tauri island<br/>WebSocket"]
+```
+
+## Engineering decisions, with measurements
+
+A voice assistant lives or dies on latency, so most choices here were made by measuring on my own commands and voice (scripts in [`scripts/`](scripts/)).
+
+**Reflexes before the LLM.** Frequent, unambiguous commands ("volume 30", "open Telegram", "timer for 5 minutes") are parsed by a small grammar in [`core/reflexes.py`](core/reflexes.py) and executed in **~50 ms** instead of one or two LLM round trips. Anything compound or unknown falls through to the agent, so a reflex never has to be clever. Fixed replies are pre-rendered by the voice at boot, so they start instantly.
+
+**Two models, routed.** With one-call skills, the 9B model gets compound app tasks right in **~1.5 s**; the 35B MoE gets the same answers in **8–12 s** ([`scripts/agent_eval.py`](scripts/agent_eval.py)). So the big model only handles requests that need judgement ("explain", "compare") and serves as the escalation when the fast one stalls ([`core/brain.py`](core/brain.py)).
+
+**Speech recognition on the CPU, on purpose.** GigaAM multilingual reached **4.1 % WER at ~150 ms** on Jarvis commands, against **5.6 % at ~290 ms** for Whisper large-v3-turbo on the GPU ([`scripts/stt_compare.py`](scripts/stt_compare.py)). Running it on the CPU also frees ~2 GB of VRAM for the LLMs, which matters: when the GPU fills up, Windows silently spills video memory to RAM and everything on it gets 10–40× slower.
+
+**End of turn: audio model + grammar.** A fixed silence threshold either cuts people off mid-sentence or makes every command wait. Smart Turn v3 judges from intonation, but on commands with a 600 ms pause in the middle it called 5 of 6 pauses "complete". [`core/turn.py`](core/turn.py) pairs it with a cheap check on the live caption: text that ends in a preposition, a conjunction or a verb still waiting for its object ("set a timer for…") is not finished, whatever the intonation says.
+
+**Clicking what it sees.** For "click Andrey's contact", the UI Automation tree and OCR come first; when they are not enough, Holo 3.1 4B, a vision model trained for GUI element localisation, answers "where on this screenshot is the target" ([`core/grounding.py`](core/grounding.py)).
 
 ## Components
 
@@ -34,6 +77,9 @@ Jarvis connects a Python voice and automation engine to a React interface inside
 | [`island/src/`](island/src/) | React UI and animation |
 | [`island/src-tauri/`](island/src-tauri/) | Native window, tray, autostart and core process lifecycle |
 | [`tests/`](tests/), [`scripts/`](scripts/) | Unit tests, diagnostics and local evaluation tools |
+
+> [!NOTE]
+> **Status: experimental developer project.** It runs on my machine (Windows 11, NVIDIA GPU). Setup needs local models and voice references; the repository is source code, not an installer.
 
 ## Setup
 
@@ -124,6 +170,10 @@ npm run tauri build -- --no-bundle
 ```
 
 The GitHub Actions workflow runs the Python unit tests and the web build on Windows. Hardware-dependent microphone, GPU, model and UI automation behavior requires local validation. The Tauri installer does not currently bundle Python, voices or model weights; an installed shell falls back to `C:\jarvis` if it cannot find a project tree above its executable.
+
+## How I built it
+
+I built Jarvis with AI coding agents and I'm open about that. The parts I owned were the ones you can't delegate: deciding what "fast enough" means for a voice assistant, writing the evaluation scripts, recording and measuring on my own voice and commands, picking models from those numbers (CPU speech recognition, the 9B/35B split, the turn detector plus grammar), and designing the island. The agents wrote a lot of the code against those decisions; I tested every change by actually talking to it.
 
 ## Contributing and license
 
