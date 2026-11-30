@@ -36,7 +36,7 @@ Jarvis is a Python engine (ears, brain, hands, eyes, mouth) behind a "dynamic is
 ## How a command flows
 
 ```mermaid
-flowchart LR
+flowchart TD
     Mic([mic]) --> Wake["wake word<br/>Vosk"] --> VAD["Silero VAD"] --> Turn{"end of turn?<br/>Smart Turn + grammar"}
     Turn --> STT["GigaAM STT<br/>CPU, ~150 ms"]
     STT --> Reflex{"reflex?"}
